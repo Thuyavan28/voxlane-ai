@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #A50036;
+  --primary-dark: #65051F;
+  --primary-light: #C20A48;
+  --accent: #FFC928;
+  --cream: #F5E7CD;
+  --paper: #FFFCF7;
+  --ivory: #FAF6EE;
+  --white: #FFFFFF;
+  --espresso: #1B0D0B;
+  --terracotta: #853C20;
+  --text-primary: #211A17;
+  --text-secondary: #75655D;
+  --border: #E6D9CB;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 80px;
+  --space-10: 120px;
+}
+
+@layer base {
+  html {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--espresso);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.font-anton,
+.font-display-anton {
+  font-family: 'Anton', sans-serif;
+}
+
+.font-barlow,
+.font-display-condensed {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.font-archivo,
+.font-display-archivo {
+  font-family: 'Archivo Black', sans-serif;
+}
+
+.font-playfair,
+.font-serif-accent {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-dmsans {
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Hide native horizontal scrollbars while keeping scroll/touch functional */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Marquee animation */
+@keyframes wok-marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-wok-marquee,
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: wok-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-wok-marquee:hover,
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Equal-width copies include their trailing gap, so the loop has no seam.
+   These decorative tracks keep moving independently of scrolling or hovering. */
+.fire-steam-marquee {
+  display: flex;
+  width: max-content;
+  animation: wok-marquee 36s linear infinite;
+  will-change: transform;
+}
+
+.fire-steam-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2rem;
+  padding-right: 2rem;
+  min-width: 100vw;
+}
+
+.fire-steam-marquee-reverse {
+  animation-direction: reverse;
+  animation-duration: 42s;
+}
+
+/* Subtle paper grain & table wood textures via CSS radial/repeating gradients */
+.bg-cream-texture {
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(rgba(133, 60, 32, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(165, 0, 54, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.bg-paper-texture {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(117, 101, 93, 0.05) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* 3D Menu Book Utilities */
+.perspective-book {
+  perspective: 2000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Outlined editorial background text for Fire & Steam */
+.text-stroke-burgundy {
+  -webkit-text-stroke: 2px #A50036;
+  color: transparent;
+}
+
+.text-stroke-cream {
+  -webkit-text-stroke: 1.5px rgba(245, 231, 205, 0.28);
+  color: transparent;
+}
+
+.text-stroke-gold {
+  -webkit-text-stroke: 1.5px rgba(255, 201, 40, 0.35);
+  color: transparent;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .animate-wok-marquee,
+  .animate-marquee,
+  .fire-steam-marquee {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

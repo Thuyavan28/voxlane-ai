@@ -1,57 +1,104 @@
-# THE WOK — Cinematic Asian Kitchen & Bar
+<div align="center">
 
-A full-stack React + TypeScript + GSAP + Express recreation of **THE WOK** restaurant experience.
+![The Wok — animated orbit of eight dishes](docs/wok-orbit.gif)
 
-## Quick Start
+# THE WOK
+### Fire. Steam. A little theatre.
+
+A cinematic Asian kitchen and bar experience — from the first spark to the last plate.
+
+**React 19 · TypeScript · GSAP · Tailwind CSS · Express**
+
+[Get started](#get-started) · [The experience](#the-experience) · [Project map](#project-map)
+
+</div>
+
+---
+
+## The experience
+
+This repository, **voxlane-ai**, contains **THE WOK** restaurant application. Food, motion, and interaction share the stage: a short brand introduction opens into a rotating platter, then reveals an interactive restaurant homepage.
+
+| Moment | What happens |
+| --- | --- |
+| **Light the fire** | A 3.5-second splash plays on every normal reload, with a 4-second fail-safe. |
+| **Gather around** | Eight dishes orbit a centered platter for about 2.4 seconds, then transition directly into the homepage. |
+| **Choose your signature** | Browse the circular hero's eight featured dishes and ingredient callouts. |
+| **Set your table** | Add dishes to a rotating virtual table. Labels stay upright; quantities and totals update live. Rotation pauses for interaction and incoming dishes. |
+| **Open the menu** | Explore a physical-style menu book with perspective page turns. |
+| **Find your evening** | Browse the dining gallery, drinks, promotions, and events. |
+| **Fire meets steam** | Drag the kitchen comparison slider while oversized text loops continuously in opposite directions. |
+| **Make a reservation** | Submit validated bookings backed by an Express API with availability and duplicate checks. |
+
+Reduced-motion preferences disable decorative rotation. The splash remains visible for its configured duration; the platter transition is skipped. Explicit `?autostart=1` test URLs bypass the introduction.
+
+> QR checkout is a **demo payment flow**, not a real payment processor. Reservations and checkout sessions use local JSON files; production use needs appropriate authentication, durable storage, and a real payment integration.
+
+## Get started
+
+Use Node.js 24 and npm. Run commands from the repository root.
 
 ```bash
-# Install dependencies
-npm install
-
-# Run unit tests for circular geometry, virtual table slot allocation, pricing, and reservation validation
-npx --yes tsx --test src/utils/wokLogic.test.ts
-
-# Start full-stack Express + Vite server on port 3000
-npm run dev
-
-# Build for production
-npm run build
+git clone https://github.com/Thuyavan28/voxlane-ai.git
+cd voxlane-ai
+npm install --legacy-peer-deps
+node --import tsx server.ts
 ```
 
-## Implemented Sections & Features
+Open **http://localhost:3000**.
 
-1. **Cinematic Splash Screen (`src/components/SplashScreen.tsx`)**:
-   - A 3.5-second intro appears on every normal page load and reload: espresso background (`#1B0D0B`), radial warm illumination, floating embers, SVG wok stroke animation, flame ignition, and `THE WOK` wordmark reveal. The iris transition runs from 2.9–3.5 seconds before the homepage entrance begins, with a 4-second fail-safe. Reduced-motion mode shows the static logo for the same 3.5 seconds. Explicit `?autostart=1` test URLs and the separate QR payment view bypass the splash.
-2. **Compact Integrated Header (`src/components/Header.tsx`)**:
-   - Left brand wordmark, centered single-line navigation links with active gold indicator, and right golden-yellow pill `Book a Table` CTA, plus mobile navigation drawer.
-3. **Circular Food Hero (`src/components/CircularHero.tsx`)**:
-   - Large circular cream platter (`#F5E7CD`) on the right 64% of the desktop viewport with dishes rotating along a true trigonometric circular path (`x = centerX + radius * Math.cos(angle)`, `y = centerY + radius * Math.sin(angle)`).
-   - Featured dishes: **Truffle Xiao Long Bao**, **Red Oil Wontons**, and **Kung Pao Prawns** with white + golden-yellow condensed `Anton` headings, staggered ingredient annotations, and dynamic background color interpolation (`#A50036` → `#7D1128` → `#65051F`).
-4. **Animated Marquee Strips (`src/components/MarqueeStrip.tsx`)**:
-   - Narrow burgundy and espresso marquee strips with seamless continuous movement and `prefers-reduced-motion` support.
-5. **Set Your Own Table (`src/components/SetYourOwnTable.tsx`)**:
-   - Interactive virtual circular wooden/travertine dining table with 7 non-overlapping radial placement slots, category filters (`All`, `Dim Sum`, `From the Wok`, `Roast`, `Sides`), quantity steppers, contact shadows, and instant receipt calculation.
-   - Plates orbit around the table while dish artwork, prices, quantities, and remove controls stay upright and usable; reduced-motion mode keeps the plates still.
-6. **Cinematic Featured Food Showcase (`src/components/CinematicFoodSection.tsx`)**:
-   - High-contrast wok fire cooking banner with live canvas flame sparks and steam plumes, bold editorial headline, and 4 overlapping cream food cards.
-7. **Dining at The WOK Gallery (`src/components/DiningGallery.tsx`)**:
-   - Expandable horizontal photographic accordion on desktop (`flex: 4.6` active vs `1` compressed) and vertical tap-to-expand accordion on mobile.
-8. **Interactive Physical Menu Book (`src/components/MenuBookSection.tsx`)**:
-   - Closed embossed burgundy leather book with gold foil crest that opens in 3D CSS perspective (`perspective: 2000px`) into a two-page cream paper spread across 5 chapters (`From the Wok`, `Dim Sum`, `Roast`, `Bar & Tea`, `Signature Dishes`).
-9. **Book a Table (`src/components/BookATableSection.tsx` & `server.ts`)**:
-   - React Hook Form + Zod validated reservation interface backed by `/api/reservations` with real slot capacity tracking, duplicate booking prevention, and verified booking confirmation codes.
-10. **Horizontal Drinks Experience (`src/components/HorizontalDrinksSection.tsx`)**:
-    - Oversized changing `Archivo Black` burgundy statements (`SERIOUSLY DELICIOUS.`, `DANGEROUSLY DELICIOUS.`, `MUCH TOO DELICIOUS.`, `WILDLY DELICIOUS.`) paired with 8 numbered cocktail cards (`01 Sichuan Rita` – `08 Champagne Rain`) with alternating rotations.
-11. **Promotional Banner & Every Night Has a Mood (`src/components/PromotionalAndEventsSection.tsx`)**:
-    - Dim Sum Brunch Feast promotional artwork (landscape on desktop, vertical stack on mobile) and 6 horizontal lifestyle event cards.
-12. **Fire & Steam Comparison (`src/components/FireAndSteamSection.tsx`)**:
-    - Interactive split-screen culinary comparison contrasting `FIRE` (900°F wok sear) and `STEAM` (100°C bamboo baskets) with pointer, touch, and keyboard slider control.
-   - The oversized text above and below the comparison loops seamlessly and continuously, independent of scrolling, with static text in reduced-motion mode.
-13. **Editorial Burgundy Footer (`src/components/Footer.tsx`)**:
-    - `"LET'S RAISE A GLASS TOGETHER"` closing statement, contact info, service hours, and links.
+The existing Vite/esbuild dependency ranges require npm's legacy peer resolution. Direct Node commands also work when a Windows checkout path contains an ampersand.
 
-## Documented Differences from Reference Recording
+### Verify and build
 
-- External social media framing (creator watermark, device mockups, and social outro) from the screen recording was intentionally excluded per requirements.
-- High-resolution custom culinary photography (`dish_xiao_long_bao`, `dish_red_oil_wontons`, `dish_kung_pao_prawns`, `wok_fire_cooking_banner`, `restaurant_interior_ambiance`, `cocktail_sichuan_rita`) was generated to match the top-down plating and moody chiaroscuro lighting of the reference.
-# voxlane-ai
+```bash
+# TypeScript check
+node node_modules/typescript/bin/tsc --noEmit
+
+# Geometry, totals, checkout transitions, and reservation tests
+node --import tsx --test src/utils/wokLogic.test.ts
+
+# Production assets
+node node_modules/vite/bin/vite.js build
+```
+
+To serve the production build, set `NODE_ENV=production` and run `node --import tsx server.ts`. Vite preview serves the frontend only; use the Express server for reservation and checkout APIs.
+
+## Project map
+
+```text
+src/
+  App.tsx                  Splash → platter → homepage orchestration
+  components/              Restaurant sections and interactive UI
+  data/wokData.ts           Dishes, drinks, imagery, and menu content
+  store/useWokStore.ts      Cart, booking draft, and local persistence
+  utils/wokLogic.ts         Geometry, prices, and validation
+  utils/wokLogic.test.ts    Eight unit tests
+public/assets/             Food photography, categories, and videos
+server.ts                  Express APIs and Vite/static serving
+vite.config.ts             Build configuration and asset copying
+docs/                      Animated README banner and its generator
+```
+
+## Configuration and local data
+
+`.env.example` documents optional environment placeholders. `APP_URL` configures the public URL returned by checkout endpoints. Never commit real credentials.
+
+The server creates `.reservations-store.json` and `.checkout-sessions.json` locally. Both are ignored, together with `.env` files, dependencies, build output, and AI Studio working artifacts. Browser cart state persists in local storage.
+
+## Motion notes
+
+- GSAP handles the splash, platter choreography, dish transitions, and table orbit.
+- Equal-width CSS marquee groups loop without a visible seam.
+- Lenis smooth scrolling starts after the introduction finishes.
+- The animated banner above is a bundled GIF, so it does not depend on a third-party animation service.
+
+To regenerate the banner on Windows, install Python and Pillow, then run `python docs/generate_banner.py`. The generator uses Windows Arial fonts; update those paths on other platforms.
+
+---
+
+<div align="center">
+
+**Eight dishes. One table. Your evening.**
+
+</div>

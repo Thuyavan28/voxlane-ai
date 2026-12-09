@@ -1,0 +1,6 @@
+{
+  "name": "THE WOK — Cinematic Asian Kitchen & Bar",
+  "description": "An interactive culinary experience featuring a circular dish carousel, virtual dining table builder, 3D physical menu book, craft cocktail showcase, and table reservation system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
