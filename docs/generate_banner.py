@@ -32,3 +32,27 @@ for frame in range(60):
     frames.append(im)
 frames[0].save(out/'wok-orbit.gif',save_all=True,append_images=frames[1:],duration=65,loop=0,optimize=True)
 print('Created',out/'wok-orbit.gif')
+
+# Colorful, repository-local technology badges.
+from html import escape
+badges = [('react','React 19','#61DAFB'), ('typescript','TypeScript','#3178C6'), ('gsap','GSAP Motion','#88CE02'), ('tailwind','Tailwind CSS','#38BDF8'), ('express','Express API','#FFC928'), ('zustand','Zustand State','#C084FC')]
+for filename, text, color in badges:
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="36" viewBox="0 0 160 36"><rect width="160" height="36" rx="9" fill="#211A17"/><rect width="5" height="36" rx="2" fill="{color}"/><circle cx="22" cy="18" r="5" fill="{color}"/><text x="37" y="23" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="{color}">{escape(text)}</text></svg>'
+    (out/f'badge-{filename}.svg').write_text(svg, encoding='utf-8')
+
+# Animated color typography and a moving golden accent.
+frames=[]
+font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 30)
+words=[('FIRE', '#FF7849'), ('STEAM', '#72DDEB'), ('FLAVOUR', '#FFC928'), ('MOTION', '#E7A7FF')]
+for frame in range(48):
+    im=Image.new('RGB',(960,100),'#1B0D0B'); d=ImageDraw.Draw(im)
+    for i,(word,color) in enumerate(words):
+        x=120+i*240; y=42+5*math.sin(frame*math.tau/48+i*0.7)
+        d.text((x,y),word,font=font,fill=color,anchor='mm')
+        d.text((x,73),['WOK HEAT','BAMBOO CRAFT','MADE TO SHARE','BUILT TO MOVE'][i],font=label,fill='#C2AEA2',anchor='mm')
+    x=frame*960/48
+    d.line((0,96,960,96),fill='#512131',width=2)
+    for offset in [-960,0,960]:
+        d.line((x+offset,96,x+offset+100,96),fill='#FFC928',width=3)
+    frames.append(im)
+frames[0].save(out/'wok-motion.gif',save_all=True,append_images=frames[1:],duration=65,loop=0,optimize=True)
