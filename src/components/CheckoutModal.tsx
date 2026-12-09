@@ -34,6 +34,8 @@ export const CheckoutModal: React.FC = () => {
   const [paymentUrl, setPaymentUrl] = useState<string>('');
   const [remainingSeconds, setRemainingSeconds] = useState<number>(300);
   const [isCreating, setIsCreating] = useState<boolean>(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const checkoutRequestRef = useRef<AbortController | null>(null);
   const [isSimulatingAction, setIsSimulatingAction] = useState<boolean>(false);
 
   const modalCardRef = useRef<HTMLDivElement>(null);
@@ -47,10 +49,19 @@ export const CheckoutModal: React.FC = () => {
 
   const createNewCheckoutSession = async () => {
     if (tableItems.length === 0) return;
+    checkoutRequestRef.current?.abort();
+    const controller = new AbortController();
+    checkoutRequestRef.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     setIsCreating(true);
+    setCheckoutError('');
+    setQrSvg('');
+    setPaymentUrl('');
+    setActiveCheckoutSession(null);
     try {
       const res = await fetch('/api/checkout-sessions', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: tableItems,
@@ -64,10 +75,18 @@ export const CheckoutModal: React.FC = () => {
           },
         }),
       });
-      if (res.ok) {
+      if (!res.ok) {
+        throw new Error(`Checkout is unavailable (HTTP ${res.status}). Please try again.`);
+      }
+      if (!res.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('The checkout service is unavailable on this website. Please contact the restaurant.');
+      }
+      {
         const data = await res.json();
         const session: CheckoutSessionRecord = data.session;
-        setActiveCheckoutSession(session);
+        if (!session?.id || !Number.isFinite(session.expiresAt)) {
+          throw new Error('The checkout service returned an invalid session. Please try again.');
+        }
 
         const baseOrigin =
           data.publicAppUrl && data.publicAppUrl !== 'MY_APP_URL'
@@ -78,19 +97,28 @@ export const CheckoutModal: React.FC = () => {
 
         const svgString = await QRCode.toString(url, {
           type: 'svg',
-          margin: 1,
+          margin: 4,
           width: 210,
           color: {
             dark: '#1B0D0B',
             light: '#FFFCF7',
           },
         });
+        if (checkoutRequestRef.current !== controller || controller.signal.aborted) return;
+        setActiveCheckoutSession(session);
         setQrSvg(svgString);
       }
     } catch (err) {
       console.warn('Could not create checkout session:', err);
+      if (checkoutRequestRef.current === controller) {
+        setPaymentUrl('');
+        setCheckoutError(controller.signal.aborted
+          ? 'Checkout took too long to respond. Please try again.'
+          : err instanceof Error ? err.message : 'Unable to create checkout. Please try again.');
+      }
     } finally {
-      setIsCreating(false);
+      window.clearTimeout(timeout);
+      if (checkoutRequestRef.current === controller) setIsCreating(false);
     }
   };
 
@@ -98,6 +126,11 @@ export const CheckoutModal: React.FC = () => {
   useEffect(() => {
     if (!isCheckoutOpen) return;
     createNewCheckoutSession();
+    return () => {
+      const controller = checkoutRequestRef.current;
+      checkoutRequestRef.current = null;
+      controller?.abort();
+    };
   }, [isCheckoutOpen]);
 
   // Live 1-second countdown timer + 1.2-second cross-device payment status polling
@@ -396,7 +429,15 @@ export const CheckoutModal: React.FC = () => {
 
               {/* Animated Glowing Golden Frame around the Real Scannable SVG QR Code */}
               <div className="relative p-3.5 rounded-2xl bg-[#FFFCF7] text-[#1B0D0B] shadow-[0_0_35px_rgba(255,201,40,0.28)] border-2 border-[#FFC928]">
-                {isCreating || !qrSvg ? (
+                {checkoutError ? (
+                  <div role="alert" className="w-[190px] min-h-[190px] flex flex-col items-center justify-center gap-4 text-sm">
+                    <p>{checkoutError}</p>
+                    <button type="button" onClick={createNewCheckoutSession}
+                      className="rounded-full bg-[#65051F] text-white px-4 py-2 cursor-pointer">
+                      Retry checkout
+                    </button>
+                  </div>
+                ) : isCreating || !qrSvg ? (
                   <div className="w-[190px] h-[190px] flex items-center justify-center text-xs font-bold text-[#75655D]">
                     GENERATING QR...
                   </div>
@@ -436,7 +477,7 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     data-testid="instant-demo-pay-btn"
-                    disabled={isSimulatingAction}
+                    disabled={isSimulatingAction || isCreating || !activeCheckoutSession || Boolean(checkoutError)}
                     onClick={() => handleTriggerStatus('pay')}
                     className="py-2 px-3 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-display-condensed text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
                   >
@@ -445,7 +486,7 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     data-testid="instant-demo-reject-btn"
-                    disabled={isSimulatingAction}
+                    disabled={isSimulatingAction || isCreating || !activeCheckoutSession || Boolean(checkoutError)}
                     onClick={() => handleTriggerStatus('reject')}
                     className="py-2 px-3 rounded-lg bg-[#A50036]/80 hover:bg-[#C2182B] text-white font-display-condensed text-xs font-extrabold uppercase tracking-wider transition-colors cursor-pointer"
                   >

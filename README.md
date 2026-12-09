@@ -174,6 +174,16 @@ docs/                      Animated README banner and its generator
 
 ## Configuration and local data
 
+### Netlify checkout deployment
+
+`netlify.toml` builds `dist` and deploys the checkout function in `netlify/functions/checkout.ts`. Deploy the repository through Netlify's build pipeline; uploading only `dist` does not deploy the API.
+
+On Netlify, checkout sessions use a site-wide Netlify Blobs store with strong consistency so phone payment and desktop polling share the same state across function instances. Conditional writes prevent competing pay/reject actions from overwriting each other. The QR links to the deployment's own origin. This remains a demo payment flow.
+
+The Netlify function handles `/api/checkout-sessions` and its session/status routes. Reservation APIs still require the Express server; the reservation details shown at checkout are a snapshot, not a confirmed new booking.
+
+Validate both test suites with `node --import tsx --test src/utils/wokLogic.test.ts netlify/lib/checkout.test.ts`.
+
 `.env.example` documents optional environment placeholders. `APP_URL` configures the public URL returned by checkout endpoints. Never commit real credentials.
 
 The server creates `.reservations-store.json` and `.checkout-sessions.json` locally. Both are ignored, together with `.env` files, dependencies, build output, and AI Studio working artifacts. Browser cart state persists in local storage.

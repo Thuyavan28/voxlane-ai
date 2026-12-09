@@ -1,19 +1,20 @@
 import express from 'express';
+import { sanitizeCartItems } from './src/utils/checkoutItems.ts';
 import path from 'path';
 import fs from 'fs';
-import { createServer as createViteServer } from 'vite';
+import 'dotenv/config';
 import {
-  ExistingReservation,
-  ReservationPayload,
-  TableCartItem,
-  CheckoutSessionRecord,
+  type ExistingReservation,
+  type ReservationPayload,
+  type TableCartItem,
+  type CheckoutSessionRecord,
   calculateCheckoutBreakdown,
   canTransitionCheckoutStatus,
   computeSlotAvailability,
   validateReservationRequest,
 } from './src/utils/wokLogic.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
 const DATA_FILE = path.resolve(process.cwd(), '.reservations-store.json');
 const CHECKOUT_FILE = path.resolve(process.cwd(), '.checkout-sessions.json');
 const SESSION_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -89,42 +90,6 @@ function saveCheckoutSessions(map: Record<string, CheckoutSessionRecord>): void 
   }
 }
 
-function sanitizeCartItems(rawItems: unknown): TableCartItem[] {
-  if (!Array.isArray(rawItems)) return [];
-  const valid: TableCartItem[] = [];
-  for (const raw of rawItems.slice(0, 20)) {
-    if (!raw || typeof raw !== 'object') continue;
-    const item = raw as Record<string, unknown>;
-    const dishId = typeof item.dishId === 'string' ? item.dishId.slice(0, 64) : '';
-    const name = typeof item.name === 'string' ? item.name.slice(0, 80) : '';
-    const price = Number(item.price);
-    const quantity = Number(item.quantity);
-    const slotIndex = Number(item.slotIndex || 0);
-    const image = typeof item.image === 'string' ? item.image.slice(0, 200) : '';
-    const category = typeof item.category === 'string' ? item.category.slice(0, 40) : 'Dim Sum';
-    if (
-      dishId &&
-      name &&
-      Number.isFinite(price) &&
-      price > 0 &&
-      price <= 20000 &&
-      Number.isInteger(quantity) &&
-      quantity >= 1 &&
-      quantity <= 20
-    ) {
-      valid.push({
-        dishId,
-        name,
-        price,
-        quantity,
-        slotIndex,
-        image,
-        category,
-      });
-    }
-  }
-  return valid;
-}
 
 async function startServer() {
   const app = express();
@@ -316,6 +281,7 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
