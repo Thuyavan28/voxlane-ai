@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import QRCode from 'qrcode';
+import { PaymentSuccessReveal } from './PaymentSuccessReveal';
 import {
   X,
   Clock,
@@ -8,7 +9,6 @@ import {
   ExternalLink,
   RotateCcw,
   ArrowLeft,
-  Sparkles,
   Smartphone,
 } from 'lucide-react';
 import { useWokStore } from '../store/useWokStore';
@@ -39,8 +39,6 @@ export const CheckoutModal: React.FC = () => {
   const [isSimulatingAction, setIsSimulatingAction] = useState<boolean>(false);
 
   const modalCardRef = useRef<HTMLDivElement>(null);
-  const successCircleRef = useRef<SVGCircleElement>(null);
-  const successCheckRef = useRef<SVGPathElement>(null);
   const rejectCircleRef = useRef<SVGCircleElement>(null);
   const rejectCross1Ref = useRef<SVGLineElement>(null);
   const rejectCross2Ref = useRef<SVGLineElement>(null);
@@ -178,36 +176,12 @@ export const CheckoutModal: React.FC = () => {
     };
   }, [isCheckoutOpen, activeCheckoutSession, setActiveCheckoutSession]);
 
-  // Trigger GSAP SVG stroke-draw celebration or rejection animations when status transitions
+  // Record successful orders; animate rejected or expired payments.
   useEffect(() => {
     if (!activeCheckoutSession) return;
 
     if (activeCheckoutSession.status === 'paid') {
       recordCompletedOrder(activeCheckoutSession);
-
-      if (successCircleRef.current && successCheckRef.current) {
-        gsap.fromTo(
-          successCircleRef.current,
-          { strokeDasharray: 260, strokeDashoffset: 260, scale: 0.8 },
-          {
-            strokeDashoffset: 0,
-            scale: 1,
-            duration: 0.65,
-            ease: 'power3.out',
-            transformOrigin: '50% 50%',
-          }
-        );
-        gsap.fromTo(
-          successCheckRef.current,
-          { strokeDasharray: 90, strokeDashoffset: 90 },
-          {
-            strokeDashoffset: 0,
-            duration: 0.5,
-            delay: 0.28,
-            ease: 'power3.out',
-          }
-        );
-      }
     } else if (
       activeCheckoutSession.status === 'rejected' ||
       activeCheckoutSession.status === 'expired'
@@ -293,10 +267,10 @@ export const CheckoutModal: React.FC = () => {
       <div
         ref={modalCardRef}
         data-testid="checkout-modal-card"
-        className="relative w-full max-w-[920px] rounded-[24px] overflow-hidden bg-[#140706] text-[#FFFCF7] border border-[#FFC928]/35 shadow-[0_32px_90px_rgba(0,0,0,0.85)] my-auto"
+        className="relative w-full max-w-[920px] max-h-[calc(100dvh-2rem)] rounded-[24px] overflow-y-auto bg-[#140706] text-[#FFFCF7] border border-[#FFC928]/35 shadow-[0_32px_90px_rgba(0,0,0,0.85)] my-auto"
       >
         {/* Top Crimson & Gold Header Bar */}
-        <div className="bg-gradient-to-r from-[#7B0828] via-[#A50036] to-[#5E061E] px-6 py-4 flex items-center justify-between border-b border-[#FFC928]/25">
+        <div className="bg-gradient-to-r from-[#7B0828] via-[#A50036] to-[#5E061E] px-6 py-4 flex items-center justify-between gap-4 border-b border-[#FFC928]/25">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded bg-[#FFC928] text-[#1B0D0B] text-[9px] font-extrabold uppercase tracking-[0.2em]">
@@ -313,7 +287,7 @@ export const CheckoutModal: React.FC = () => {
             data-testid="close-checkout-modal-btn"
             onClick={() => setCheckoutOpen(false)}
             aria-label="Close checkout modal"
-            className="w-9 h-9 rounded-full bg-black/35 hover:bg-[#FFC928] text-white hover:text-[#1B0D0B] flex items-center justify-center transition-colors cursor-pointer"
+            className="shrink-0 w-9 h-9 rounded-full bg-black/35 hover:bg-[#FFC928] text-white hover:text-[#1B0D0B] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -332,7 +306,7 @@ export const CheckoutModal: React.FC = () => {
                     </span>
                     <span
                       data-testid="checkout-order-ref"
-                      className="font-mono text-sm font-bold text-white"
+                      className="block mt-1 break-all font-mono text-sm font-bold text-white"
                     >
                       {activeCheckoutSession?.orderRef || 'WOK-ORD-8820'}
                     </span>
@@ -502,127 +476,85 @@ export const CheckoutModal: React.FC = () => {
         {status === 'paid' && (
           <div
             data-testid="payment-success-view"
-            className="relative p-7 sm:p-10 text-center overflow-hidden"
+            className="relative px-5 py-7 sm:p-10 text-center"
           >
-            {/* Subtle Golden Celebration Particles */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-              {[
-                { left: '18%', top: '20%' },
-                { left: '82%', top: '24%' },
-                { left: '25%', top: '72%' },
-                { left: '76%', top: '68%' },
-                { left: '50%', top: '14%' },
-                { left: '12%', top: '48%' },
-                { left: '88%', top: '52%' },
-              ].map((p, idx) => (
-                <Sparkles
-                  key={idx}
-                  style={{ left: p.left, top: p.top }}
-                  className="absolute w-5 h-5 text-[#FFC928]/45 animate-pulse"
-                />
-              ))}
-            </div>
+            <PaymentSuccessReveal key={activeCheckoutSession?.id}>
+              <span className="inline-block max-w-full px-3 py-1.5 leading-relaxed rounded-full bg-[#FFC928]/20 border border-[#FFC928] text-[#FFC928] text-[10px] font-extrabold uppercase tracking-[0.24em]">
+                BOOKING CONFIRMED · ORDER CONFIRMED
+              </span>
 
-            {/* Animated SVG Checkmark Stroke Draw */}
-            <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#FFC928]/20 blur-xl animate-pulse" />
-              <svg viewBox="0 0 100 100" className="w-24 h-24 overflow-visible">
-                <circle
-                  ref={successCircleRef}
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="rgba(255, 201, 40, 0.12)"
-                  stroke="#FFC928"
-                  strokeWidth="4.5"
-                />
-                <path
-                  ref={successCheckRef}
-                  d="M32 51 L45 64 L69 37"
-                  fill="none"
-                  stroke="#FFC928"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+              <h3 className="mt-3 mx-auto max-w-2xl font-display-archivo text-2xl sm:text-4xl leading-tight font-black uppercase text-white">
+                YOUR WOK FEAST IS <span className="text-[#FFC928]">CONFIRMED.</span>
+              </h3>
 
-            <span className="mt-4 inline-block px-3 py-1 rounded-full bg-[#FFC928]/20 border border-[#FFC928] text-[#FFC928] text-[10px] font-extrabold uppercase tracking-[0.24em]">
-              BOOKING CONFIRMED · ORDER CONFIRMED
-            </span>
+              <p className="mt-1.5 text-xs sm:text-sm text-white/75 max-w-lg mx-auto">
+                Thank you! Your demo payment was approved and your table pre-order has been dispatched to our kitchen.
+              </p>
 
-            <h3 className="mt-2 font-display-archivo text-3xl sm:text-4xl font-black uppercase text-white">
-              YOUR WOK FEAST IS <span className="text-[#FFC928]">CONFIRMED.</span>
-            </h3>
-
-            <p className="mt-1.5 text-xs sm:text-sm text-white/75 max-w-lg mx-auto">
-              Thank you! Your demo payment was approved and your table pre-order has been dispatched to our kitchen.
-            </p>
-
-            {/* Confirmation Summary Card */}
-            <div className="mt-6 max-w-xl mx-auto rounded-2xl bg-white/[0.05] border border-[#FFC928]/35 p-5 text-left space-y-3">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-3 border-b border-white/12 text-xs">
-                <div>
-                  <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
-                    BOOKING REFERENCE
-                  </span>
-                  <span
-                    data-testid="confirmed-booking-ref"
-                    className="font-mono text-sm font-bold text-[#FFC928]"
-                  >
-                    {activeCheckoutSession?.bookingRef}
-                  </span>
+              {/* Confirmation Summary Card */}
+              <div className="mt-6 max-w-xl mx-auto rounded-2xl bg-white/[0.05] border border-[#FFC928]/35 p-5 text-left space-y-3">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-4 pb-4 border-b border-white/12 text-xs">
+                  <div>
+                    <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
+                      BOOKING REFERENCE
+                    </span>
+                    <span
+                      data-testid="confirmed-booking-ref"
+                      className="block mt-1 break-all font-mono text-sm font-bold text-[#FFC928]"
+                    >
+                      {activeCheckoutSession?.bookingRef}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
+                      ORDER ID
+                    </span>
+                    <span
+                      data-testid="confirmed-order-ref"
+                      className="block mt-1 break-all font-mono text-sm font-bold text-white"
+                    >
+                      {activeCheckoutSession?.orderRef}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
+                      TOTAL PAID (DEMO)
+                    </span>
+                    <span className="font-display-anton text-lg text-[#FFC928] tabular-nums">
+                      {formatINR(activeCheckoutSession?.grandTotal || 0)}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
-                    ORDER ID
-                  </span>
-                  <span
-                    data-testid="confirmed-order-ref"
-                    className="font-mono text-sm font-bold text-white"
-                  >
-                    {activeCheckoutSession?.orderRef}
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-[9px] font-extrabold uppercase tracking-[0.2em] text-white/55">
-                    TOTAL PAID (DEMO)
-                  </span>
-                  <span className="font-display-anton text-lg text-[#FFC928] tabular-nums">
-                    {formatINR(activeCheckoutSession?.grandTotal || 0)}
-                  </span>
+
+                {activeCheckoutSession?.reservation && (
+                  <div className="text-xs text-[#F5E7CD]/90">
+                    <strong>Table Reservation:</strong>{' '}
+                    {activeCheckoutSession.reservation.guests} Guests on{' '}
+                    {activeCheckoutSession.reservation.date} at{' '}
+                    {activeCheckoutSession.reservation.time} (
+                    {activeCheckoutSession.reservation.seatingLabel})
+                  </div>
+                )}
+
+                <div className="text-xs text-white/80">
+                  <strong>Confirmed Dishes:</strong>{' '}
+                  {activeCheckoutSession?.items
+                    .map((i) => `${i.quantity}× ${i.name}`)
+                    .join(' · ')}
                 </div>
               </div>
 
-              {activeCheckoutSession?.reservation && (
-                <div className="text-xs text-[#F5E7CD]/90">
-                  <strong>Table Reservation:</strong>{' '}
-                  {activeCheckoutSession.reservation.guests} Guests on{' '}
-                  {activeCheckoutSession.reservation.date} at{' '}
-                  {activeCheckoutSession.reservation.time} (
-                  {activeCheckoutSession.reservation.seatingLabel})
-                </div>
-              )}
-
-              <div className="text-xs text-white/80">
-                <strong>Confirmed Dishes:</strong>{' '}
-                {activeCheckoutSession?.items
-                  .map((i) => `${i.quantity}× ${i.name}`)
-                  .join(' · ')}
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  data-testid="view-confirmation-finish-btn"
+                  onClick={handleViewConfirmationAndFinish}
+                  className="px-7 py-3 rounded-full bg-[#FFC928] hover:bg-[#ffd558] text-[#1B0D0B] font-display-condensed text-sm font-extrabold uppercase tracking-[0.18em] shadow-[0_12px_30px_rgba(255,201,40,0.3)] transition-transform hover:scale-[1.02] cursor-pointer"
+                >
+                  VIEW CONFIRMATION &amp; DONE
+                </button>
               </div>
-            </div>
-
-            <div className="mt-6 flex justify-center">
-              <button
-                type="button"
-                data-testid="view-confirmation-finish-btn"
-                onClick={handleViewConfirmationAndFinish}
-                className="px-7 py-3 rounded-full bg-[#FFC928] hover:bg-[#ffd558] text-[#1B0D0B] font-display-condensed text-sm font-extrabold uppercase tracking-[0.18em] shadow-[0_12px_30px_rgba(255,201,40,0.3)] transition-transform hover:scale-[1.02] cursor-pointer"
-              >
-                VIEW CONFIRMATION &amp; DONE
-              </button>
-            </div>
+            </PaymentSuccessReveal>
           </div>
         )}
 
@@ -677,7 +609,7 @@ export const CheckoutModal: React.FC = () => {
               </span>
             </span>
 
-            <h3 className="mt-2 font-display-archivo text-3xl sm:text-4xl font-black uppercase text-white">
+            <h3 className="mt-3 mx-auto max-w-2xl font-display-archivo text-2xl sm:text-4xl leading-tight font-black uppercase text-white">
               {status === 'expired'
                 ? 'QR CODE SESSION EXPIRED'
                 : 'PAYMENT REJECTED'}

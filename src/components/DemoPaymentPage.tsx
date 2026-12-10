@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { PaymentSuccessReveal } from './PaymentSuccessReveal';
 import {
-  CheckCircle2,
   XCircle,
   Clock,
   ArrowLeft,
@@ -133,7 +133,7 @@ export const DemoPaymentPage: React.FC<DemoPaymentPageProps> = ({
               </button>
             </div>
           ) : session ? (
-            <>
+            <PaymentSuccessReveal key={session.id} active={session.status === 'paid'}>
               {/* Top Reference & Countdown Pill */}
               <div className="flex items-center justify-between text-xs pb-3 border-b border-white/12">
                 <div>
@@ -215,7 +215,6 @@ export const DemoPaymentPage: React.FC<DemoPaymentPageProps> = ({
                   data-testid="demo-page-paid-banner"
                   className="p-5 rounded-2xl bg-emerald-950/60 border border-emerald-400/50 text-center space-y-2"
                 >
-                  <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
                   <h2 className="font-display-condensed text-2xl font-extrabold uppercase text-white">
                     BOOKING &amp; ORDER CONFIRMED
                   </h2>
@@ -250,7 +249,7 @@ export const DemoPaymentPage: React.FC<DemoPaymentPageProps> = ({
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Return to The Wok Restaurant</span>
               </button>
-            </>
+            </PaymentSuccessReveal>
           ) : null}
         </div>
       </div>
