@@ -6,6 +6,7 @@ import { HERO_DISHES, TABLE_MENU_DISHES } from '../data/wokData';
 import { useWokStore } from '../store/useWokStore';
 import { formatINR } from '../utils/wokLogic';
 import { ResilientImage } from './ResilientImage';
+import { MobileSignatureHero } from './MobileSignatureHero';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +17,25 @@ interface CircularHeroProps {
 
 const FOCAL_ANGLE = -Math.PI * 0.94;
 
-export const CircularHero: React.FC<CircularHeroProps> = ({
+// Mount only one composition: hidden desktop timelines must not run on phones.
+export const CircularHero: React.FC<CircularHeroProps> = (props) => {
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => setIsCompact(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  return isCompact
+    ? <MobileSignatureHero splashComplete={props.splashComplete ?? true} />
+    : <DesktopCircularHero {...props} />;
+};
+
+const DesktopCircularHero: React.FC<CircularHeroProps> = ({
   splashComplete = true,
   shouldAnimateEntrance = false,
 }) => {

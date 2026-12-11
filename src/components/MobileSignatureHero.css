@@ -1,0 +1,89 @@
+/* Dedicated phone / small-tablet art direction. Desktop keeps its own markup. */
+.mobile-signature-hero {
+  color: #fffaf1;
+  background: radial-gradient(ellipse at 12% 25%, #a145242e, transparent 65%), var(--dish-colour);
+  isolation: isolate;
+  scroll-margin-top: 56px;
+}
+
+.mobile-hero-copy {
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: 6px 22px 12px;
+}
+
+.mobile-hero-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mobile-hero-kicker { margin: 0; color: #efd5b3; font: 700 8px/1.5 'DM Sans', sans-serif; letter-spacing: .16em; }
+.mobile-hero-kicker span { display: block; color: #d5ac87; font-size: 8px; letter-spacing: .12em; }
+.mobile-dish-navigation { display: flex; align-items: center; flex-shrink: 0; }
+.mobile-dish-navigation button { display: grid; place-items: center; width: 36px; height: 44px; color: #f3ddba; cursor: pointer; }
+.mobile-dish-navigation span { font: 700 10px/1 'DM Sans', sans-serif; color: #ffcf32; font-variant-numeric: tabular-nums; }
+.mobile-dish-navigation i { font-style: normal; color: #d6b597; }
+.mobile-hero-title { margin: 0; font: 400 clamp(32px, 10.2vw, 48px)/1.08 'Anton', sans-serif; letter-spacing: -.015em; text-transform: uppercase; }
+.mobile-heading-mask { display: block; overflow: hidden; }
+.mobile-heading-mask > span { display: block; }
+.mobile-heading-mask:last-child { color: #ffcc28; }
+.mobile-hero-description { max-width: 440px; margin: 10px 0 0; min-height: 3em; font: 400 12px/1.5 'DM Sans', sans-serif; color: #f3e1c9; }
+.mobile-hero-tagline { margin: 9px 0 8px; color: #f8dba0; font: italic 600 14px/1.4 'Playfair Display', serif; }
+.mobile-flavours { display: flex; gap: clamp(14px, 4vw, 25px); }
+.mobile-flavours > div > span { display: block; font: 700 8px/1.3 'DM Sans', sans-serif; text-transform: uppercase; letter-spacing: .14em; color: #e4c09a; }
+.mobile-flavour-bars { display: flex; gap: 3px; margin-top: 5px; }
+.mobile-flavour-bars i { display: block; height: 7px; width: 4px; border-radius: 1px; background: #fff2d729; }
+.mobile-flavour-bars i[data-filled='true'] { background: #f4d69f; }
+.mobile-hero-order { display: flex; align-items: center; gap: 9px; margin-top: 16px; }
+.mobile-hero-price { font: 400 24px/1 'Anton', sans-serif; color: #ffcf32; }
+.mobile-hero-quantity { display: flex; align-items: center; gap: 1px; }
+.mobile-hero-quantity button { display: grid; place-items: center; width: 26px; height: 44px; cursor: pointer; }
+.mobile-hero-quantity button:disabled { opacity: .4; cursor: default; }
+.mobile-hero-quantity output { min-width: 12px; text-align: center; font-size: 12px; font-weight: 700; }
+.mobile-hero-order-button { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; min-height: 44px; padding: 8px 10px; border-radius: 24px; background: #ffcc28; color: #38160f; font: 800 9px/1.4 'DM Sans', sans-serif; letter-spacing: .055em; cursor: pointer; }
+.mobile-hero-table-link { display: flex; justify-content: flex-end; margin-top: 1px; }
+.mobile-hero-table-link a { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; font: 700 8px/1 'DM Sans', sans-serif; letter-spacing: .16em; color: #ead0aa; }
+.mobile-order-error { margin-top: 8px; font-size: 12px; color: #ffdf8a; }
+.mobile-signature-hero :is(button, a):focus-visible { outline: 2px solid #ffcc28; outline-offset: 3px; }
+
+/* The surface is full-bleed with a shallow elliptical dome, never a floating disc. */
+.mobile-ivory-surface {
+  position: relative;
+  margin-top: 2px;
+  padding: 32px 14px 24px;
+  border-radius: 50% 50% 0 0 / 42px 42px 0 0;
+  background: radial-gradient(ellipse at 50% 22%, #fff6e5 0, #f1dfbf 60%, #e8d2ad 100%);
+  color: #412417;
+}
+.mobile-food-composition { width: min(100%, 460px); margin-inline: auto; }
+.mobile-featured-plate { position: relative; width: clamp(200px, 66vw, 310px); aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; transform-origin: 50% 50%; }
+.mobile-plate-spin { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 15px 22px -8px #5429115e, 0 3px 6px #54291124; transform-origin: 50% 50%; }
+.mobile-plate-border { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mobile-plate-photo { position: absolute; inset: 9%; width: 82%; height: 82%; border-radius: 50%; object-fit: cover; border: 3px solid #fff9ec; }
+.mobile-ingredients { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 10px 12px; padding: 0; margin: 15px auto 0; list-style: none; max-width: 360px; }
+.mobile-ingredients li { flex: 0 0 calc((100% - 24px) / 3); min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.mobile-ingredients img { width: 66px; height: 47px; object-fit: contain; filter: drop-shadow(0 4px 3px #58341c29); }
+.mobile-ingredients span { display: block; max-width: 100%; margin-top: 4px; padding: 4px 7px; border-radius: 3px; background: #4a2b1b; color: #fff6e7; text-align: center; font: 700 11px/1.25 'Barlow Condensed', sans-serif; box-shadow: 0 3px 5px #58341c1a; }
+
+@media (max-width: 359px) {
+  .mobile-hero-copy { padding-inline: 18px; }
+  .mobile-hero-description { font-size: 11px; }
+  .mobile-hero-order { gap: 6px; }
+  .mobile-hero-order-button { font-size: 8px; padding-inline: 7px; gap: 4px; }
+  .mobile-ingredients { column-gap: 9px; }
+  .mobile-ingredients li { flex-basis: calc((100% - 18px) / 3); }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .mobile-hero-copy { padding-top: 16px; }
+  .mobile-hero-title { font-size: 52px; }
+  .mobile-hero-description { font-size: 14px; }
+  .mobile-hero-kicker, .mobile-hero-kicker span { font-size: 10px; }
+  .mobile-ivory-surface { border-radius: 50% 50% 0 0 / 65px 65px 0 0; padding-top: 42px; }
+  .mobile-ingredients span { font-size: 13px; }
+}
+
+@media (max-width: 1023px) {
+  .wok-site-header > .wok-header-bar { height: 56px; padding-inline: 20px; gap: 12px; }
+  .wok-site-header .wok-desktop-nav { display: none; }
+  .wok-site-header .wok-mobile-toggle { display: flex; width: 36px; height: 36px; }
+  .wok-site-header .wok-mobile-drawer { display: block; }
+  .wok-site-header .wok-book-link { padding: 7px 12px; font-size: 9px; box-shadow: none; }
+  .wok-site-header .wok-wordmark { font-size: 22px; }
+}
