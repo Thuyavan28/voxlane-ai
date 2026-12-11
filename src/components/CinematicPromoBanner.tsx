@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { HERO_DISHES, INGREDIENT_CUTOUTS as CUT, PROMO_BANNERS } from '../data/wokData';
 import { formatINR } from '../utils/wokLogic';
 import './CinematicPromoBanner.css';
@@ -15,31 +15,32 @@ const promos = PROMO_BANNERS.map((promo, index) => ({ ...promo,
 
 export const CinematicPromoBanner: React.FC = () => {
   const root = useRef<HTMLDivElement>(null);
-  const navigate = useRef<(index: number) => void>(() => {});
-  const playback = useRef<() => void>(() => {});
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const el = root.current!;
     const slides = Array.from(el.querySelectorAll<HTMLElement>('.cinema-slide'));
     const gold = el.querySelector('.cinema-wipe-gold');
     const ivory = el.querySelector('.cinema-wipe-ivory');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, visible = false, manualPause = false, busy = false, disposed = false, manualTransition = false;
+    let index = 0, visible = false, busy = false, disposed = false;
     let sequence: gsap.core.Timeline | null = null;
     let timer: gsap.core.Tween | null = null;
     const assets = promos.flatMap(p => [p.image, ...p.ingredients.map(i => i.src)]);
     const ready = Promise.all(assets.map(src => { const image = new Image(); image.src = src; return image.decode().catch(() => {}); }));
     const ctx = gsap.context(() => {
-      gsap.set(slides.slice(1), { autoAlpha: 0 });
+      gsap.set(slides, { autoAlpha: 0 });
+      gsap.set(slides[0], { autoAlpha: 1 });
+      gsap.set([gold, ivory], { xPercent: -155 });
+      gsap.set(el.querySelectorAll('.cinema-line > span, .cinema-support, .cinema-ingredient, .cinema-plate'), { clearProps: 'transform,opacity' });
     }, el);
     const ambience = gsap.timeline({ repeat: -1, yoyo: true, paused: true })
       .to(el.querySelector('.cinema-rays'), { rotation: 8, scale: 1.06, duration: 12, ease: 'sine.inOut' }, 0)
       .to(el.querySelectorAll('.cinema-ingredient img'), { y: -7, rotation: 5, duration: 3, stagger: .15, ease: 'sine.inOut' }, 0);
     const sync = () => {
-      const stop = !visible || document.hidden || manualPause;
-      sequence?.paused(!visible || document.hidden || (manualPause && !manualTransition));
-      timer?.paused(stop || motion.matches);
+      // Finish an in-flight wipe before resting, so returning never shows a stuck overlay.
+      const stop = !visible || document.hidden;
+      if ((stop || motion.matches) && sequence && busy) sequence.progress(1);
+      timer?.paused(stop);
       ambience.paused(stop || motion.matches);
     };
     const schedule = () => {
@@ -65,29 +66,26 @@ export const CinematicPromoBanner: React.FC = () => {
         gsap.set(outgoing, { autoAlpha: 0 }); gsap.set(incoming, { autoAlpha: 1 });
         commit(); busy = false; schedule(); return;
       }
-      sequence = gsap.timeline({ onComplete: () => { busy = false; manualTransition = false; } })
+      sequence = gsap.timeline({ onComplete: () => { busy = false; } })
         .set([gold, ivory], { xPercent: -155 })
         .to(outgoing.querySelector('.cinema-plate'), { xPercent: -18, rotation: -25, scale: .83, duration: .65, ease: 'power2.in' }, 0)
         .to(outgoing.querySelectorAll('.cinema-line > span'), { yPercent: -110, duration: .45, stagger: .04 }, 0)
-        .to(ivory, { xPercent: 0, duration: .55, ease: 'power3.inOut' }, .05)
-        .to(gold, { xPercent: 0, duration: .55, ease: 'power3.inOut' }, .12)
-        .set(outgoing, { autoAlpha: 0 }, .68)
-        .set(incoming, { autoAlpha: 1 }, .68)
-        .call(commit, [], .68)
-        .fromTo(incoming.querySelector('.cinema-plate'), { xPercent: 35, rotation: 32, scale: .72 }, { xPercent: 0, rotation: 0, scale: 1, duration: 1, ease: 'power3.out' }, .7)
-        .to(gold, { xPercent: 155, duration: .65, ease: 'power3.inOut' }, .72)
-        .to(ivory, { xPercent: 155, duration: .65, ease: 'power3.inOut' }, .79)
-        .fromTo(incoming.querySelectorAll('.cinema-line > span'), { yPercent: 115 }, { yPercent: 0, duration: .7, stagger: .09, ease: 'power3.out' }, .86)
-        .fromTo(incoming.querySelectorAll('.cinema-support'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .5, stagger: .08 }, 1.1)
-        .fromTo(incoming.querySelectorAll('.cinema-ingredient'), { x: 35, y: 25, rotation: -18, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .8, stagger: .12, ease: 'power3.out' }, .95);
+        .to(ivory, { xPercent: 0, duration: .42, ease: 'power3.inOut' }, .05)
+        .to(gold, { xPercent: 0, duration: .42, ease: 'power3.inOut' }, .12)
+        .set(outgoing, { autoAlpha: 0 }, .55)
+        .set(incoming.querySelectorAll('.cinema-line > span'), { yPercent: 115 }, .55)
+        .set(incoming.querySelectorAll('.cinema-support, .cinema-ingredient'), { opacity: 0 }, .55)
+        .set(incoming.querySelector('.cinema-plate'), { xPercent: 35, rotation: 32, scale: .72 }, .55)
+        .set(incoming, { autoAlpha: 1 }, .55)
+        .call(commit, [], .55)
+        .fromTo(incoming.querySelector('.cinema-plate'), { xPercent: 35, rotation: 32, scale: .72 }, { xPercent: 0, rotation: 0, scale: 1, immediateRender: false, duration: 1, ease: 'power3.out' }, .56)
+        .to(gold, { xPercent: 155, duration: .65, ease: 'power3.inOut' }, .58)
+        .to(ivory, { xPercent: 155, duration: .65, ease: 'power3.inOut' }, .64)
+        .fromTo(incoming.querySelectorAll('.cinema-line > span'), { yPercent: 115 }, { yPercent: 0, immediateRender: false, duration: .7, stagger: .09, ease: 'power3.out' }, .86)
+        .fromTo(incoming.querySelectorAll('.cinema-support'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, immediateRender: false, duration: .5, stagger: .08 }, 1.1)
+        .fromTo(incoming.querySelectorAll('.cinema-ingredient'), { x: 35, y: 25, rotation: -18, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, immediateRender: false, duration: .8, stagger: .12, ease: 'power3.out' }, .95);
       schedule(); sync();
     };
-    navigate.current = (target) => {
-      if (busy) return;
-      manualTransition = true;
-      void change(target);
-    };
-    playback.current = () => { manualPause = !manualPause; setPaused(manualPause); sync(); };
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: .15 });
     observer.observe(el);
     document.addEventListener('visibilitychange', sync);
@@ -111,6 +109,6 @@ export const CinematicPromoBanner: React.FC = () => {
       </div>
     </article>)}
     <div className="cinema-wipe cinema-wipe-ivory" aria-hidden="true"/><div className="cinema-wipe cinema-wipe-gold" aria-hidden="true"/>
-    <nav className="cinema-controls" aria-label="Promotion controls"><button onClick={() => navigate.current(active - 1)} aria-label="Previous promotion"><ArrowLeft size={18}/></button><span>{String(active + 1).padStart(2,'0')} / 04</span><button onClick={() => navigate.current(active + 1)} aria-label="Next promotion"><ArrowRight size={18}/></button><button onClick={() => playback.current()} aria-label={paused ? 'Play promotions' : 'Pause promotions'}>{paused ? <Play size={16}/> : <Pause size={16}/>}</button></nav>
+
   </div>;
 };

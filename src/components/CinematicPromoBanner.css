@@ -11,3 +11,17 @@
 .cinema-promo{display:grid}
 .cinema-slide,.cinema-slide~.cinema-slide{position:relative;inset:auto;grid-area:1 / 1}
 
+/* Compact advertisement proportions; plate size cannot stretch the shared track. */
+.cinema-slide,.cinema-slide~.cinema-slide{min-height:420px;padding:30px 40px;gap:24px}
+.cinema-food{width:min(100%,360px);justify-self:center}
+.cinema-copy h3{font-size:clamp(42px,5.3vw,72px)}
+.cinema-schedule{margin-bottom:14px}
+.cinema-description{min-height:0}
+.cinema-actions{margin-top:16px}
+@media(max-width:767px){
+  .cinema-slide,.cinema-slide~.cinema-slide{min-height:0;padding:24px;gap:18px}
+  .cinema-food{width:min(100%,250px)}
+  .cinema-copy h3{font-size:clamp(38px,10vw,60px)}
+  .cinema-subtitle{min-height:0}
+}
+
