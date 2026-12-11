@@ -1,5 +1,6 @@
 /* Dedicated phone / small-tablet art direction. Desktop keeps its own markup. */
 .mobile-signature-hero {
+  touch-action: pan-y pinch-zoom;
   color: #fffaf1;
   background: radial-gradient(ellipse at 12% 25%, #a145242e, transparent 65%), var(--dish-colour);
   isolation: isolate;
@@ -52,6 +53,7 @@
   color: #412417;
 }
 .mobile-food-composition { width: min(100%, 460px); margin-inline: auto; }
+.mobile-dish-swipe-hint { display: flex; justify-content: center; align-items: center; gap: 9px; margin: 14px 0 0; font-size: 8px; font-weight: 700; letter-spacing: .16em; color: #79513a; }
 .mobile-featured-plate { position: relative; width: clamp(200px, 66vw, 310px); aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; transform-origin: 50% 50%; }
 .mobile-plate-spin { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 15px 22px -8px #5429115e, 0 3px 6px #54291124; transform-origin: 50% 50%; }
 .mobile-plate-border { position: absolute; inset: 0; width: 100%; height: 100%; }

@@ -32,7 +32,8 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
   const exitRef = useRef<gsap.core.Timeline | null>(null);
   const changingRef = useRef(false);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
+  const directionRef = useRef(1);
 
   useLayoutEffect(() => {
     if (!splashComplete) return;
@@ -42,14 +43,26 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
         gsap.timeline({ onComplete: () => { changingRef.current = false; } })
           .fromTo('[data-mobile-heading]', { yPercent: 110, opacity: 1 }, { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: 'power3.out' }, 0)
           .fromTo('[data-mobile-copy]', { opacity: 0, y: 7 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.04, clearProps: 'transform,opacity' }, 0.1)
-          .fromTo(plateRef.current, { rotation: -24, scale: 0.88, opacity: 0 }, { rotation: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.06)
+          .fromTo(plateRef.current, { xPercent: directionRef.current * 24, rotation: directionRef.current * -24, scale: 0.88, opacity: 0 }, { xPercent: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.06)
           .fromTo('[data-mobile-ingredient]', { y: 15, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.055, ease: 'power2.out', clearProps: 'transform,opacity' }, 0.28);
       }, sectionRef);
       return () => ctx.revert();
     });
-    changingRef.current = false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) changingRef.current = false;
     return () => media.revert();
   }, [activeIndex, splashComplete]);
+
+  useEffect(() => {
+    // Decode both neighbours before the next swipe, including the wraparound dishes.
+    for (const offset of [-1, 1]) {
+      const next = HERO_DISHES[(activeIndex + offset + HERO_DISHES.length) % HERO_DISHES.length];
+      for (const src of [next.image, ...next.ingredients.map(item => item.cutoutImage)]) {
+        const image = new Image();
+        image.src = src;
+        void image.decode().catch(() => {});
+      }
+    }
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!splashComplete || !sectionRef.current) return;
@@ -81,6 +94,7 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
   const changeDish = (step: number) => {
     if (changingRef.current) return;
     changingRef.current = true;
+    directionRef.current = step;
     const commit = () => {
       setQuantity(1);
       setFeedback('');
@@ -93,7 +107,7 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
     const elements = sectionRef.current?.querySelectorAll('[data-mobile-heading], [data-mobile-copy], [data-mobile-ingredient]');
     exitRef.current = gsap.timeline({ onComplete: commit })
       .to(elements || [], { opacity: 0, duration: 0.15 }, 0)
-      .to(plateRef.current, { opacity: 0, scale: 0.92, rotation: 16, duration: 0.2, ease: 'power2.in' }, 0);
+      .to(plateRef.current, { xPercent: -step * 24, opacity: 0, scale: 0.92, rotation: step * 16, duration: 0.2, ease: 'power2.in' }, 0);
   };
 
   const orderDish = () => {
@@ -124,6 +138,34 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
       className="mobile-signature-hero"
       aria-label="Featured Culinary Dishes Carousel"
       aria-roledescription="carousel"
+      aria-describedby="mobile-dish-swipe-hint"
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) {
+          swipeStart.current = null;
+          return;
+        }
+        if ((event.target as Element).closest('button, a, input, select, textarea')) return;
+        swipeStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const start = swipeStart.current;
+        if (!start || start.id !== event.pointerId) return;
+        // Once the gesture is vertical, leave it entirely to native scrolling.
+        if (Math.abs(event.clientY - start.y) > 16 && Math.abs(event.clientY - start.y) > Math.abs(event.clientX - start.x)) swipeStart.current = null;
+      }}
+      onPointerUp={(event) => {
+        const start = swipeStart.current;
+        swipeStart.current = null;
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) changeDish(dx < 0 ? 1 : -1);
+      }}
+      onPointerCancel={() => { swipeStart.current = null; }}
+      onLostPointerCapture={() => { swipeStart.current = null; }}
+      onDragStart={(event) => event.preventDefault()}
       style={{ '--dish-colour': dish.bgColor, '--plate-colour': dish.ringColor } as React.CSSProperties}
     >
       <div className="mobile-hero-copy">
@@ -173,15 +215,6 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
           <div
             className="mobile-featured-plate"
             ref={plateRef}
-            onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
-            onTouchEnd={(event) => {
-              const start = touchStart.current;
-              touchStart.current = null;
-              if (!start) return;
-              const dx = event.changedTouches[0].clientX - start.x;
-              const dy = event.changedTouches[0].clientY - start.y;
-              if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) changeDish(dx < 0 ? 1 : -1);
-            }}
           >
             <div className="mobile-plate-spin" ref={spinRef}>
               <svg className="mobile-plate-border" viewBox="0 0 220 220" aria-hidden="true">
@@ -192,6 +225,7 @@ export const MobileSignatureHero: React.FC<{ splashComplete: boolean }> = ({ spl
               <ResilientImage key={dish.id} src={dish.image} alt={`${dish.titleWhite} ${dish.titleYellow}`} className="mobile-plate-photo" />
             </div>
           </div>
+          <p id="mobile-dish-swipe-hint" className="mobile-dish-swipe-hint"><ArrowLeft size={12} aria-hidden="true" /> SWIPE TO EXPLORE DISHES <ArrowRight size={12} aria-hidden="true" /></p>
           <ul className="mobile-ingredients" aria-label={`${dish.titleWhite} ${dish.titleYellow} ingredients`}>
             {dish.ingredients.map((ingredient) => (
               <li key={`${dish.id}-${ingredient.name}`} data-mobile-ingredient>
